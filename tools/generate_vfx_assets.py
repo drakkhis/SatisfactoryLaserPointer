@@ -141,9 +141,13 @@ def _build_beam_or_dot_material(
     _wire(asset_name, halo_tint, "", halo, "A")
     _wire(asset_name, _make_const(mat, halo_mult, 240, 220), "", halo, "B")
 
-    emissive = mel.create_material_expression(mat, unreal.MaterialExpressionAdd, 620, -80)
-    _wire(asset_name, core, "", emissive, "A")
-    _wire(asset_name, halo, "", emissive, "B")
+    emissive_raw = mel.create_material_expression(mat, unreal.MaterialExpressionAdd, 620, -80)
+    _wire(asset_name, core, "", emissive_raw, "A")
+    _wire(asset_name, halo, "", emissive_raw, "B")
+
+    emissive = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 800, -40)
+    _wire(asset_name, emissive_raw, "", emissive, "A")
+    _wire(asset_name, pcolor, "A", emissive, "B")
 
     opacity = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 420, 320)
     _wire(asset_name, pow_halo, "", opacity, "A")
@@ -171,10 +175,10 @@ def main() -> None:
     _build_beam_or_dot_material(
         asset_name="M_LaserDot",
         is_ribbon=False,
-        core_power=6.0,
+        core_power=4.5,
         core_mult=18.0,
-        halo_power=2.0,
-        halo_mult=8.0,
+        halo_power=1.8,
+        halo_mult=9.0,
     )
 
 

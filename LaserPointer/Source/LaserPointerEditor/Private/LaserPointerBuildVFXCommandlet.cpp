@@ -967,7 +967,7 @@ int32 ULaserPointerBuildVFXCommandlet::Main(const FString& Params)
 			};
 			const TArray<FString> DotAssignDefaults = {
 				TEXT("(X=0.0,Y=0.0,Z=0.0)"),
-				TEXT("(X=6.0,Y=6.0)"),
+				TEXT("(X=10.0,Y=10.0)"),
 				TEXT("(R=0.0,G=0.0,B=0.0,A=0.0)")
 			};
 			UNiagaraNodeAssignment* DotAssignNode = FNiagaraStackGraphUtilities::AddParameterModuleToStack(
@@ -997,7 +997,7 @@ int32 ULaserPointerBuildVFXCommandlet::Main(const FString& Params)
 				return 1;
 			}
 
-			// Wire distance-scaled SpriteSize: clamp(Distance(BeamStart, BeamEnd) * 0.008, 3.0, 18.0)
+			// Wire distance-scaled SpriteSize: clamp(Distance(BeamStart, BeamEnd) * 0.014, 5.5, 32.0)
 			UNiagaraNodeFunctionCall* Vec2Node = nullptr;
 			UNiagaraNodeFunctionCall* ClampNode = nullptr;
 			UNiagaraNodeFunctionCall* MulNode = nullptr;
@@ -1014,9 +1014,9 @@ int32 ULaserPointerBuildVFXCommandlet::Main(const FString& Params)
 				return 1;
 			}
 
-			if (!SetInputRapidIterationValue<float>(*ClampNode, Resolver, DotUniqueName, ENiagaraScriptUsage::ParticleUpdateScript, ParticleUpdateScripts, TEXT("Min"), 3.0f)
-				|| !SetInputRapidIterationValue<float>(*ClampNode, Resolver, DotUniqueName, ENiagaraScriptUsage::ParticleUpdateScript, ParticleUpdateScripts, TEXT("Max"), 18.0f)
-				|| !SetInputRapidIterationValue<float>(*MulNode, Resolver, DotUniqueName, ENiagaraScriptUsage::ParticleUpdateScript, ParticleUpdateScripts, TEXT("B"), 0.008f))
+			if (!SetInputRapidIterationValue<float>(*ClampNode, Resolver, DotUniqueName, ENiagaraScriptUsage::ParticleUpdateScript, ParticleUpdateScripts, TEXT("Min"), 5.5f)
+				|| !SetInputRapidIterationValue<float>(*ClampNode, Resolver, DotUniqueName, ENiagaraScriptUsage::ParticleUpdateScript, ParticleUpdateScripts, TEXT("Max"), 32.0f)
+				|| !SetInputRapidIterationValue<float>(*MulNode, Resolver, DotUniqueName, ENiagaraScriptUsage::ParticleUpdateScript, ParticleUpdateScripts, TEXT("B"), 0.014f))
 			{
 				UE_LOG(LogLaserPointerVFXBuilder, Error, TEXT("Failed to set LaserImpactDot size constants."));
 				return 1;

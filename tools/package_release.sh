@@ -27,6 +27,7 @@ echo "=== [3/4] Packaging LaserPointer for Windows, WindowsServer, LinuxServer =
 UE_WINE_MSVC="${UE_WINE_MSVC}" \
 WINE_MSVC_SHORT_PREFIX="${SML_ROOT}" \
 WINE_MSVC_SHORT_DRIVE="s" \
+WINEDLLOVERRIDES="${WINEDLLOVERRIDES}" \
 "${UE_RUN_UAT}" \
   -ScriptsForProject="${UPROJECT}" \
   PackagePlugin \

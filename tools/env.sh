@@ -20,3 +20,4 @@ export UE_EDITOR_CMD="${UE_EDITOR_CMD:-${UE_ROOT}/Engine/Binaries/Linux/UnrealEd
 export PLUGIN_DIR="${REPO_ROOT}/LaserPointer"
 export DIST_DIR="${REPO_ROOT}/dist"
 export BUILD_DIR="${REPO_ROOT}/build"
+export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+${WINEDLLOVERRIDES};}d3dcompiler_47=n"

@@ -235,8 +235,8 @@ void ULaserPointerComponent::SpawnVisuals()
 			ImpactPatchLight->SetCastShadows(false);
 			ImpactPatchLight->SetUseInverseSquaredFalloff(false);
 			ImpactPatchLight->SetLightFalloffExponent(4.0f);
-			ImpactPatchLight->SetAttenuationRadius(28.0f);
-			ImpactPatchLight->SetIntensity(8.0f);
+			ImpactPatchLight->SetAttenuationRadius(36.0f);
+			ImpactPatchLight->SetIntensity(10.0f);
 			ImpactPatchLight->SetMobility(EComponentMobility::Movable);
 			ImpactPatchLight->SetCanEverAffectNavigation(false);
 			ImpactPatchLight->SetVisibility(false);
