@@ -1,0 +1,50 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0.0",
+	"SemVersion": "1.0.0",
+	"GameVersion": ">=520140",
+	"FriendlyName": "Laser Pointer",
+	"Description": "Extends the vanilla flashlight toggle into a 3-state cycle (Off -> Flashlight -> Laser -> Off) with a 100m color-synced laser beam, impact dot, and small unshadowed surface patch light for singleplayer, multiplayer, and dedicated servers.",
+	"Category": "Modding",
+	"CreatedBy": "Drakkhis",
+	"CreatedByURL": "https://github.com/drakkhis",
+	"DocsURL": "https://github.com/drakkhis/SatisfactoryLaserPointer#readme",
+	"MarketplaceURL": "",
+	"SupportURL": "https://github.com/drakkhis/SatisfactoryLaserPointer/issues",
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"RequiredOnRemote": true,
+	"RemoteVersionRange": "^1.0.0",
+	"Modules": [
+		{
+			"Name": "LaserPointer",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "LaserPointerEditor",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "SML",
+			"Enabled": true,
+			"SemVersion": "^3.12.1"
+		},
+		{
+			"Name": "Niagara",
+			"Enabled": true,
+			"BasePlugin": true
+		},
+		{
+			"Name": "EnhancedInput",
+			"Enabled": true,
+			"BasePlugin": true
+		}
+	]
+}

@@ -1,0 +1,8 @@
+build/
+dist/
+LaserPointer/Binaries/
+LaserPointer/Intermediate/
+LaserPointer/Saved/
+__pycache__/
+*.pyc
+.DS_Store
