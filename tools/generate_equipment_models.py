@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """
-Procedural Blender 5.3.0 generator for LaserPointer v2.0.0 assets:
+Procedural Blender 5.3.0 generator for LaserPointer v2.0.1 assets:
   - build/assets/SM_LaserPointer.fbx (+ SOCKET_Muzzle)
   - build/assets/T_Icon_LaserPointer_512.png
   - build/assets/T_Icon_LaserPointer_256.png
   - build/assets/SM_LaserBeam.fbx
   - build/assets/SM_LaserDot.fbx
+
+SM_LaserPointer runs along +Z from Z=-0.078m to Z=+0.165m (grip center at (0,0,0))
+for the over-the-shoulder icepick tactical flashlight hold (AE_Generic1Hand).
 
 Run:
   blender --background --python-exit-code 1 --python tools/generate_equipment_models.py
@@ -14,7 +17,6 @@ Run:
 from __future__ import annotations
 
 import math
-import sys
 from pathlib import Path
 
 import bmesh
@@ -53,11 +55,10 @@ def _apply_face_color(
             loop[color_layer] = color
 
 
-def _add_x_cylinder(
+def _add_z_cylinder(
     bm: bmesh.types.BMesh,
-    x0: float,
-    x1: float,
-    z_center: float,
+    z0: float,
+    z1: float,
     radius0: float,
     radius1: float,
     segments: int,
@@ -65,21 +66,23 @@ def _add_x_cylinder(
     mat_idx: int = 0,
     cap_start: bool = True,
     cap_end: bool = True,
+    smooth_sides: bool = True,
+    phase_rad: float = 0.0,
 ) -> list[bmesh.types.BMFace]:
     r0_verts = []
     r1_verts = []
     for k in range(segments):
-        th = 2.0 * math.pi * k / float(segments)
-        cy = math.cos(th)
-        sz = math.sin(th)
-        r0_verts.append(bm.verts.new((x0, cy * radius0, z_center + sz * radius0)))
-        r1_verts.append(bm.verts.new((x1, cy * radius1, z_center + sz * radius1)))
+        th = phase_rad + 2.0 * math.pi * k / float(segments)
+        cx = math.cos(th)
+        sy = math.sin(th)
+        r0_verts.append(bm.verts.new((cx * radius0, sy * radius0, z0)))
+        r1_verts.append(bm.verts.new((cx * radius1, sy * radius1, z1)))
 
     faces: list[bmesh.types.BMFace] = []
     for k in range(segments):
         kn = (k + 1) % segments
-        f = bm.faces.new((r0_verts[k], r1_verts[k], r1_verts[kn], r0_verts[kn]))
-        f.smooth = True
+        f = bm.faces.new((r0_verts[k], r0_verts[kn], r1_verts[kn], r1_verts[k]))
+        f.smooth = smooth_sides
         faces.append(f)
 
     if cap_start:
@@ -95,49 +98,49 @@ def _add_x_cylinder(
     return faces
 
 
-def _add_x_hollow_bezel(
+def _add_z_hollow_bezel(
     bm: bmesh.types.BMesh,
-    x0: float,
-    x1: float,
-    z_center: float,
+    z0: float,
+    z1: float,
     outer_r0: float,
     outer_r1: float,
-    inner_r: float,
+    inner_r0: float,
+    inner_r1: float,
     segments: int,
     color: tuple[float, float, float, float],
     inner_color: tuple[float, float, float, float],
 ) -> None:
-    """Create an annular machined muzzle crown open at +X so the recessed lens stays exposed."""
+    """Create an annular machined bezel crown open at +Z so the recessed lens stays unobstructed."""
     outer_0 = []
     outer_1 = []
     inner_0 = []
     inner_1 = []
     for k in range(segments):
         th = 2.0 * math.pi * k / float(segments)
-        cy = math.cos(th)
-        sz = math.sin(th)
-        outer_0.append(bm.verts.new((x0, cy * outer_r0, z_center + sz * outer_r0)))
-        outer_1.append(bm.verts.new((x1, cy * outer_r1, z_center + sz * outer_r1)))
-        inner_0.append(bm.verts.new((x0 + 0.002, cy * inner_r, z_center + sz * inner_r)))
-        inner_1.append(bm.verts.new((x1, cy * (inner_r + 0.0018), z_center + sz * (inner_r + 0.0018))))
+        cx = math.cos(th)
+        sy = math.sin(th)
+        outer_0.append(bm.verts.new((cx * outer_r0, sy * outer_r0, z0)))
+        outer_1.append(bm.verts.new((cx * outer_r1, sy * outer_r1, z1)))
+        inner_0.append(bm.verts.new((cx * inner_r0, sy * inner_r0, z0 + 0.002)))
+        inner_1.append(bm.verts.new((cx * inner_r1, sy * inner_r1, z1)))
 
     outer_faces = []
     inner_faces = []
     for k in range(segments):
         kn = (k + 1) % segments
-        f_out = bm.faces.new((outer_0[k], outer_1[k], outer_1[kn], outer_0[kn]))
+        f_out = bm.faces.new((outer_0[k], outer_0[kn], outer_1[kn], outer_1[k]))
         f_out.smooth = True
         outer_faces.append(f_out)
 
-        f_lip = bm.faces.new((outer_1[k], inner_1[k], inner_1[kn], outer_1[kn]))
+        f_lip = bm.faces.new((outer_1[k], outer_1[kn], inner_1[kn], inner_1[k]))
         f_lip.smooth = False
         outer_faces.append(f_lip)
 
-        f_back = bm.faces.new((inner_0[k], outer_0[k], outer_0[kn], inner_0[kn]))
+        f_back = bm.faces.new((inner_0[k], inner_0[kn], outer_0[kn], outer_0[k]))
         f_back.smooth = False
         outer_faces.append(f_back)
 
-        f_in = bm.faces.new((inner_1[k], inner_0[k], inner_0[kn], inner_1[kn]))
+        f_in = bm.faces.new((inner_1[k], inner_1[kn], inner_0[kn], inner_0[k]))
         f_in.smooth = True
         inner_faces.append(f_in)
 
@@ -167,43 +170,6 @@ def _add_box_part(
     for f in faces:
         f.smooth = False
     _apply_face_color(bm, faces, color, mat_idx)
-    return faces
-
-
-def _add_lofted_grip(
-    bm: bmesh.types.BMesh,
-    stations: list[tuple[float, float, float, float]],
-    segments: int,
-    color: tuple[float, float, float, float],
-) -> list[bmesh.types.BMFace]:
-    """Loft ergonomic handle stations: (z, center_x, rx, ry)."""
-    rings: list[list[bmesh.types.BMVert]] = []
-    for z, cx, rx, ry in stations:
-        ring = []
-        for k in range(segments):
-            th = 2.0 * math.pi * k / float(segments)
-            x = cx + rx * math.cos(th)
-            y = ry * math.sin(th)
-            ring.append(bm.verts.new((x, y, z)))
-        rings.append(ring)
-
-    faces: list[bmesh.types.BMFace] = []
-    f_bot = bm.faces.new(list(reversed(rings[0])))
-    f_bot.smooth = False
-    faces.append(f_bot)
-    f_top = bm.faces.new(rings[-1])
-    f_top.smooth = False
-    faces.append(f_top)
-
-    for i in range(len(rings) - 1):
-        r0, r1 = rings[i], rings[i + 1]
-        for k in range(segments):
-            kn = (k + 1) % segments
-            f = bm.faces.new((r0[k], r0[kn], r1[kn], r1[k]))
-            f.smooth = True
-            faces.append(f)
-
-    _apply_face_color(bm, faces, color, mat_idx=0)
     return faces
 
 
@@ -255,79 +221,70 @@ def _create_blender_pointer_materials() -> tuple[bpy.types.Material, bpy.types.M
 
 def _build_pointer_mesh(mat_body: bpy.types.Material, mat_lens: bpy.types.Material) -> bpy.types.Object:
     bm = bmesh.new()
-    barrel_z = 0.042
 
-    # 1. Ergonomic angled pistol grip centered around hand grip (0, 0, 0)
-    grip_stations = [
-        (-0.075, -0.022, 0.018, 0.015),
-        (-0.055, -0.014, 0.017, 0.014),
-        (-0.025, -0.006, 0.017, 0.014),
-        (0.000, 0.000, 0.0175, 0.0145),
-        (0.022, 0.007, 0.0185, 0.015),
-    ]
-    _add_lofted_grip(bm, grip_stations, segments=16, color=COL_CHARCOAL)
+    # 1. Tailcap (Z in [-0.078, -0.052] m) + recessed FICSIT orange rear clicky switch
+    _add_z_cylinder(bm, -0.078, -0.074, 0.0090, 0.0090, 16, COL_ORANGE)
+    _add_z_cylinder(bm, -0.075, -0.070, 0.0165, 0.0198, 24, COL_STEEL)
+    _add_z_cylinder(bm, -0.070, -0.055, 0.0198, 0.0198, 24, COL_STEEL)
+    _add_z_cylinder(bm, -0.055, -0.052, 0.0198, 0.0185, 24, COL_STEEL)
 
-    # Rubberized grip ribs
-    for rz, rx_c in ((-0.042, -0.010), (-0.020, -0.004), (0.002, 0.001)):
-        _add_lofted_grip(
-            bm,
-            [(rz - 0.005, rx_c - 0.001, 0.0182, 0.0152), (rz + 0.005, rx_c + 0.001, 0.0182, 0.0152)],
-            segments=16,
-            color=COL_GRIP_DARK,
-        )
+    # 2. Knurled cylindrical grip sleeve centered at palm grip (0, 0, 0) (Z in [-0.052, +0.056] m)
+    _add_z_cylinder(bm, -0.052, 0.056, 0.0185, 0.0185, 24, COL_CHARCOAL)
+    for gz in (-0.042, -0.021, 0.000, 0.021, 0.042):
+        _add_z_cylinder(bm, gz - 0.0052, gz + 0.0052, 0.0198, 0.0198, 24, COL_GRIP_DARK)
 
-    # Brushed steel pommel cap & base lug
-    _add_lofted_grip(
+    # 3. Octagonal anti-roll shoulder & inner-side tactical rocker switch (Z in [0.056, 0.088] m)
+    _add_z_cylinder(bm, 0.056, 0.063, 0.0185, 0.0230, 24, COL_STEEL)
+    _add_z_cylinder(
         bm,
-        [(-0.082, -0.025, 0.021, 0.017), (-0.073, -0.021, 0.020, 0.0165)],
-        segments=16,
+        0.063,
+        0.083,
+        0.0242,
+        0.0242,
+        8,
+        COL_STEEL,
+        smooth_sides=False,
+        phase_rad=math.pi / 8.0,
+    )
+    _add_z_cylinder(bm, 0.083, 0.088, 0.0230, 0.0220, 24, COL_STEEL)
+
+    # Inner-side rocker switch (-Y remains on the camera-facing inner side after 180 deg pitch flip)
+    _add_box_part(bm, (0.0, -0.0230, 0.073), (0.014, 0.008, 0.022), COL_GRIP_DARK)
+    _add_box_part(bm, (0.0, -0.0266, 0.073), (0.008, 0.005, 0.014), COL_ORANGE)
+
+    # 4. Machined heatsink fins & bold FICSIT orange collar (Z in [0.088, 0.132] m)
+    _add_z_cylinder(bm, 0.088, 0.112, 0.0212, 0.0212, 24, COL_CHARCOAL)
+    for fz in (0.092, 0.100, 0.108):
+        _add_z_cylinder(bm, fz - 0.0020, fz + 0.0020, 0.0255, 0.0255, 24, COL_STEEL)
+
+    _add_z_cylinder(bm, 0.112, 0.116, 0.0225, 0.0272, 24, COL_ORANGE)
+    _add_z_cylinder(bm, 0.116, 0.128, 0.0272, 0.0272, 24, COL_ORANGE)
+    _add_z_cylinder(bm, 0.128, 0.132, 0.0272, 0.0265, 24, COL_ORANGE)
+
+    # Barrel backing plate right behind the recessed lens cavity
+    _add_z_cylinder(bm, 0.132, 0.150, 0.0238, 0.0238, 24, COL_CHARCOAL)
+
+    # 5. Flared open tactical bezel crown (Z in [0.132, 0.165] m)
+    _add_z_hollow_bezel(
+        bm,
+        z0=0.132,
+        z1=0.165,
+        outer_r0=0.0268,
+        outer_r1=0.0295,
+        inner_r0=0.0212,
+        inner_r1=0.0235,
+        segments=24,
         color=COL_STEEL,
+        inner_color=COL_GRIP_DARK,
     )
 
-    # 2. Lower receiver spine connecting grip to barrel
-    _add_box_part(bm, (0.004, 0.0, 0.024), (0.072, 0.032, 0.022), COL_CHARCOAL)
-    _add_box_part(bm, (0.032, 0.0, 0.012), (0.020, 0.009, 0.016), COL_ORANGE, tilt_y_rad=0.25)
-
-    # 3. Chamfered brushed-steel rear end cap & LED housing
-    _add_x_cylinder(bm, -0.064, -0.055, barrel_z, 0.0175, 0.0215, 20, COL_STEEL)
-    _add_x_cylinder(bm, -0.067, -0.064, barrel_z + 0.008, 0.0045, 0.0045, 12, COL_ORANGE)
-
-    # 4. Main anodized charcoal barrel chassis (rear & mid sections)
-    _add_x_cylinder(bm, -0.055, 0.064, barrel_z, 0.0220, 0.0220, 24, COL_CHARCOAL)
-
-    # Machined heatsink collar flutes (X in 0.064..0.114)
-    _add_x_cylinder(bm, 0.064, 0.115, barrel_z, 0.0195, 0.0195, 20, COL_CHARCOAL)
-    for fx in (0.069, 0.079, 0.089, 0.099, 0.109):
-        _add_x_cylinder(bm, fx, fx + 0.0045, barrel_z, 0.0228, 0.0228, 24, COL_STEEL)
-
-    # 5. Stepped FICSIT orange accent collar ring (X in 0.115..0.145)
-    _add_x_cylinder(bm, 0.115, 0.119, barrel_z, 0.0220, 0.0245, 24, COL_ORANGE)
-    _add_x_cylinder(bm, 0.119, 0.141, barrel_z, 0.0245, 0.0245, 24, COL_ORANGE)
-    _add_x_cylinder(bm, 0.141, 0.145, barrel_z, 0.0245, 0.0220, 24, COL_ORANGE)
-
-    # 6. Front anodized barrel sleeve (X in 0.145..0.180)
-    _add_x_cylinder(bm, 0.145, 0.180, barrel_z, 0.0220, 0.0220, 24, COL_CHARCOAL)
-
-    # 7. Brushed steel emitter crown & open aperture ring (X in 0.180..0.198)
-    _add_x_cylinder(bm, 0.180, 0.184, barrel_z, 0.0220, 0.0242, 24, COL_STEEL)
-    _add_x_hollow_bezel(bm, 0.184, 0.198, barrel_z, 0.0242, 0.0208, 0.0150, 24, COL_STEEL, COL_GRIP_DARK)
-
-    # 8. Top optic sighting rail
-    _add_box_part(bm, (0.022, 0.0, barrel_z + 0.024), (0.130, 0.013, 0.010), COL_STEEL)
-    _add_box_part(bm, (0.010, 0.0, barrel_z + 0.030), (0.095, 0.009, 0.005), COL_CHARCOAL)
-
-    # 9. Left-side thumb switch housing + bright orange rocker actuator
-    _add_box_part(bm, (0.026, -0.022, barrel_z - 0.003), (0.042, 0.009, 0.014), COL_GRIP_DARK)
-    _add_box_part(bm, (0.026, -0.026, barrel_z - 0.003), (0.022, 0.005, 0.008), COL_ORANGE)
-
-    # 10. Recessed circular emitter lens disc (Material Slot 1: M_LaserPointerLens)
-    _add_x_cylinder(
+    # 6. Recessed circular emitter lens facing +Z (Material Slot 1: M_LaserPointerLens)
+    _add_z_cylinder(
         bm,
-        0.186,
-        0.1955,
-        barrel_z,
-        0.0149,
-        0.0149,
+        0.148,
+        0.161,
+        0.0210,
+        0.0210,
         24,
         COL_ORANGE,
         mat_idx=1,
@@ -460,13 +417,13 @@ def _render_pointer_icons(scene: bpy.types.Scene, pointer_obj: bpy.types.Object)
     bg.inputs["Strength"].default_value = 0.85
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
-    # 3-point studio lighting
+    # 3-point studio lighting tailored for the vertical cylinder framed diagonally
     lights = [
         ("KeyLight", (0.45, -0.55, 0.50), 22.0, 0.45, (1.0, 0.96, 0.90)),
         ("FillLight", (-0.50, -0.35, 0.25), 11.0, 0.65, (0.80, 0.89, 1.0)),
         ("RimLight", (-0.20, 0.60, 0.40), 18.0, 0.40, (1.0, 0.86, 0.72)),
     ]
-    target = Vector((0.055, 0.0, 0.005))
+    target = Vector((0.0, 0.0, 0.045))
     for lname, loc, energy, size, color in lights:
         ldata = bpy.data.lights.new(name=lname, type="AREA")
         ldata.energy = energy
@@ -480,9 +437,10 @@ def _render_pointer_icons(scene: bpy.types.Scene, pointer_obj: bpy.types.Object)
     cam_data = bpy.data.cameras.new("StudioIconCam")
     cam_data.lens = 58.0
     cam_obj = bpy.data.objects.new("StudioIconCam", cam_data)
-    cam_obj.location = Vector((0.44, -0.38, 0.13))
+    # Slightly above +Z looking toward -Y/-X side so thumb switch and glowing top lens both read clearly
+    cam_obj.location = Vector((0.36, -0.36, 0.26))
     _point_at(cam_obj, target)
-    roll = cam_obj.rotation_euler.to_matrix() @ Euler((0.0, 0.0, math.radians(10.0)), "XYZ").to_matrix()
+    roll = cam_obj.rotation_euler.to_matrix() @ Euler((0.0, 0.0, math.radians(42.0)), "XYZ").to_matrix()
     cam_obj.rotation_euler = roll.to_euler()
     scene.collection.objects.link(cam_obj)
     scene.camera = cam_obj
@@ -542,7 +500,7 @@ def generate_pointer_and_icons() -> None:
     socket_empty = bpy.data.objects.new("SOCKET_Muzzle", None)
     socket_empty.empty_display_type = "ARROWS"
     socket_empty.empty_display_size = 0.02
-    socket_empty.location = (0.200, 0.0, 0.042)
+    socket_empty.location = (0.0, 0.0, 0.168)
     socket_empty.scale = (1.0, 1.0, 1.0)
     scene.collection.objects.link(socket_empty)
 

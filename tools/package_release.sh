@@ -15,7 +15,7 @@ if [[ ! -f "${PLUGIN_DIR}/Binaries/Linux/libUnrealEditor-LaserPointer.so" ]]; th
   "${REPO_ROOT}/tools/build_editor.sh"
 fi
 
-echo "=== [2/4] Verifying v2.0.0 runtime assets in ${PLUGIN_DIR}/Content ==="
+echo "=== [2/4] Verifying v2.0.1 runtime assets in ${PLUGIN_DIR}/Content ==="
 REQUIRED_ASSETS=(
   "Equipment/SM_LaserPointer.uasset"
   "Equipment/M_LaserPointerBody.uasset"
@@ -30,6 +30,8 @@ REQUIRED_ASSETS=(
   "UI/T_Icon_LaserPointer_512.uasset"
   "Audio/SW_LaserToggleOn.uasset"
   "Audio/SW_LaserToggleOff.uasset"
+  "Animation/Anim_LaserPointerIdle_1P.uasset"
+  "Animation/Anim_LaserPointerIdle_3P.uasset"
 )
 for asset in "${REQUIRED_ASSETS[@]}"; do
   if [[ ! -f "${PLUGIN_DIR}/Content/${asset}" ]]; then

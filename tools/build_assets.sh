@@ -24,9 +24,9 @@ fi
   -nop4 \
   -nosplash \
   -NullRHI \
-  -NoSound
+  -AllowCommandletAudio
 
-echo "=== [4/4] Verifying all 13 .uasset files and Content purity ==="
+echo "=== [4/4] Verifying all 15 .uasset files and Content purity ==="
 REQUIRED_ASSETS=(
   "Equipment/SM_LaserPointer.uasset"
   "Equipment/M_LaserPointerBody.uasset"
@@ -41,6 +41,8 @@ REQUIRED_ASSETS=(
   "UI/T_Icon_LaserPointer_512.uasset"
   "Audio/SW_LaserToggleOn.uasset"
   "Audio/SW_LaserToggleOff.uasset"
+  "Animation/Anim_LaserPointerIdle_1P.uasset"
+  "Animation/Anim_LaserPointerIdle_3P.uasset"
 )
 
 for asset in "${REQUIRED_ASSETS[@]}"; do
@@ -57,4 +59,4 @@ if [[ -n "${NON_UASSET}" ]]; then
   exit 1
 fi
 
-echo "Done. All 13 LaserPointer v2.0.0 runtime assets built and verified."
+echo "Done. All 15 LaserPointer v2.0.1 runtime assets built and verified."

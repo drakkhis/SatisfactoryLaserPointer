@@ -1,5 +1,7 @@
 #include "LaserPointerEquipment.h"
 
+#include "Animation/AimOffsetBlendSpace.h"
+#include "Animation/AnimSequence.h"
 #include "Camera/PlayerCameraManager.h"
 #include "CharacterAnimationTypes.h"
 #include "CollisionQueryParams.h"
@@ -42,6 +44,11 @@ constexpr const TCHAR* kBeamMaterialPath = TEXT("/LaserPointer/VFX/M_LaserBeam.M
 constexpr const TCHAR* kDotMaterialPath = TEXT("/LaserPointer/VFX/M_LaserDot.M_LaserDot");
 constexpr const TCHAR* kToggleOnSoundPath = TEXT("/LaserPointer/Audio/SW_LaserToggleOn.SW_LaserToggleOn");
 constexpr const TCHAR* kToggleOffSoundPath = TEXT("/LaserPointer/Audio/SW_LaserToggleOff.SW_LaserToggleOff");
+constexpr const TCHAR* kIdleAnim1PPath = TEXT("/LaserPointer/Animation/Anim_LaserPointerIdle_1P.Anim_LaserPointerIdle_1P");
+constexpr const TCHAR* kIdleAnim3PPath = TEXT("/LaserPointer/Animation/Anim_LaserPointerIdle_3P.Anim_LaserPointerIdle_3P");
+constexpr const TCHAR* kCrouchAnim3PPath = TEXT("/Game/FactoryGame/Character/Player/Animation/ThirdPerson/CrouchMedkitPose_01.CrouchMedkitPose_01");
+constexpr const TCHAR* kSlideAnim3PPath = TEXT("/Game/FactoryGame/Character/Player/Animation/ThirdPerson/SlideMedkitPose_01.SlideMedkitPose_01");
+constexpr const TCHAR* kIdleAOPath = TEXT("/Game/FactoryGame/Character/Player/Animation/ThirdPerson/Idle_AO.Idle_AO");
 
 const FName kAttachSocketName(TEXT("hand_rSocket"));
 const FName kMuzzleSocketName(TEXT("Muzzle"));
@@ -61,6 +68,11 @@ TWeakObjectPtr<UMaterialInterface> GCachedBeamMaterial;
 TWeakObjectPtr<UMaterialInterface> GCachedDotMaterial;
 TWeakObjectPtr<USoundBase> GCachedToggleOnSound;
 TWeakObjectPtr<USoundBase> GCachedToggleOffSound;
+TWeakObjectPtr<UAnimSequence> GCachedIdleAnim1P;
+TWeakObjectPtr<UAnimSequence> GCachedIdleAnim3P;
+TWeakObjectPtr<UAnimSequence> GCachedCrouchAnim3P;
+TWeakObjectPtr<UAnimSequence> GCachedSlideAnim3P;
+TWeakObjectPtr<UAimOffsetBlendSpace> GCachedIdleAO;
 TWeakObjectPtr<UAnimMontage> GCachedEquipMontage1P;
 TWeakObjectPtr<UAnimMontage> GCachedEquipMontage3P;
 #endif
@@ -152,12 +164,12 @@ AFGLaserPointerEquipment::AFGLaserPointerEquipment()
 	PointerMeshComp->SetGenerateOverlapEvents(false);
 	PointerMeshComp->SetCastShadow(false);
 	PointerMeshComp->SetCanEverAffectNavigation(false);
-	PointerMeshComp->SetRelativeLocation(FVector::ZeroVector);
-	PointerMeshComp->SetRelativeRotation(FRotator::ZeroRotator);
+	PointerMeshComp->SetRelativeLocation(FVector(0.0f, 0.0f, -1.8f));
+	PointerMeshComp->SetRelativeRotation(FRotator(180.0f, 0.0f, 0.0f));
 
 	mEquipmentSlot = EEquipmentSlot::ES_ARMS;
 	mAttachSocket = kAttachSocketName;
-	mArmAnimation = EArmEquipment::AE_ObjectScanner;
+	mArmAnimation = EArmEquipment::AE_Generic1Hand;
 	mDefaultEquipmentActions = static_cast<uint8>(EDefaultEquipmentAction::PrimaryFire);
 	mNeedsDefaultEquipmentMappingContext = true;
 }
@@ -217,6 +229,27 @@ void AFGLaserPointerEquipment::EnsureAssetsLoaded()
 	LoadAndRootAsset(GCachedDotMaterial, kDotMaterialPath);
 	LoadAndRootAsset(GCachedToggleOnSound, kToggleOnSoundPath);
 	LoadAndRootAsset(GCachedToggleOffSound, kToggleOffSoundPath);
+
+	if (!IsValid(mIdlePoseAnimation))
+	{
+		mIdlePoseAnimation = LoadAndRootAsset(GCachedIdleAnim1P, kIdleAnim1PPath);
+	}
+	if (!IsValid(mIdlePoseAnimation3p))
+	{
+		mIdlePoseAnimation3p = LoadAndRootAsset(GCachedIdleAnim3P, kIdleAnim3PPath);
+	}
+	if (!IsValid(mCrouchPoseAnimation3p))
+	{
+		mCrouchPoseAnimation3p = LoadAndRootAsset(GCachedCrouchAnim3P, kCrouchAnim3PPath);
+	}
+	if (!IsValid(mSlidePoseAnimation3p))
+	{
+		mSlidePoseAnimation3p = LoadAndRootAsset(GCachedSlideAnim3P, kSlideAnim3PPath);
+	}
+	if (!IsValid(mAttachmentIdleAO))
+	{
+		mAttachmentIdleAO = LoadAndRootAsset(GCachedIdleAO, kIdleAOPath);
+	}
 #endif
 }
 
@@ -253,10 +286,10 @@ void AFGLaserPointerEquipment::WasEquipped_Implementation()
 
 	UAnimMontage* Equip1P = LoadAndRootAsset(
 		GCachedEquipMontage1P,
-		TEXT("/Game/FactoryGame/Character/Player/Animation/FirstPerson/ObjectScannerEquip_01_Montage.ObjectScannerEquip_01_Montage"));
+		TEXT("/Game/FactoryGame/Character/Player/Animation/FirstPerson/OneHandEquipmentEquip_01_Montage.OneHandEquipmentEquip_01_Montage"));
 	UAnimMontage* Equip3P = LoadAndRootAsset(
 		GCachedEquipMontage3P,
-		TEXT("/Game/FactoryGame/Character/Player/Animation/ThirdPerson/ObjectScannerEquip_01_Montage.ObjectScannerEquip_01_Montage"));
+		TEXT("/Game/FactoryGame/Character/Player/Animation/ThirdPerson/StunSpearEquip_02_Montage.StunSpearEquip_02_Montage"));
 
 	if (IsValid(Equip1P) || IsValid(Equip3P))
 	{

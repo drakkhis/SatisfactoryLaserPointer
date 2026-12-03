@@ -1,8 +1,8 @@
 {
 	"FileVersion": 3,
-	"Version": 3,
-	"VersionName": "2.0.0",
-	"SemVersion": "2.0.0",
+	"Version": 4,
+	"VersionName": "2.0.1",
+	"SemVersion": "2.0.1",
 	"GameVersion": ">=520140",
 	"FriendlyName": "Laser Pointer",
 	"Description": "Handheld FICSIT precision laser pointer equipment slot tool. Craft at the Equipment Workshop and toggle cleanly with [L] or Left-Click while equipped — works independently alongside your flashlight with zero-latency movement tracking and Pioneer outfit color sync.",
