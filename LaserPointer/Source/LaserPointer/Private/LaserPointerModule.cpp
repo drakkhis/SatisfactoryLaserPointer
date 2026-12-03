@@ -1,7 +1,6 @@
 #include "LaserPointerModule.h"
 
 #include "CoreGlobals.h"
-#include "LaserPointerHooks.h"
 #include "Misc/CoreMiscDefines.h"
 #include "Modules/ModuleManager.h"
 #include "Templates/UniquePtr.h"
@@ -47,16 +46,7 @@ TUniquePtr<FLaserPointerAssetRooter> GLaserPointerAssetRooter;
 
 void FLaserPointerModule::StartupModule()
 {
-	constexpr bool bIsEditorBuild = (WITH_EDITOR != 0);
-	if (!bIsEditorBuild && !GIsEditor && !IsRunningCommandlet())
-	{
-		FLaserPointerHooks::InstallRuntimeHooks();
-		UE_LOG(LogLaserPointer, Log, TEXT("LaserPointer runtime module initialized."));
-	}
-	else
-	{
-		UE_LOG(LogLaserPointer, Log, TEXT("LaserPointer module initialized (Editor/Commandlet; runtime hooks skipped)."));
-	}
+	UE_LOG(LogLaserPointer, Log, TEXT("LaserPointer module started."));
 }
 
 void FLaserPointerModule::KeepAssetAlive(UObject* Object)
@@ -74,7 +64,6 @@ void FLaserPointerModule::KeepAssetAlive(UObject* Object)
 
 void FLaserPointerModule::ShutdownModule()
 {
-	FLaserPointerHooks::UninstallRuntimeHooks();
 	if (GLaserPointerAssetRooter)
 	{
 		GLaserPointerAssetRooter->Reset();

@@ -17,8 +17,8 @@ public class LaserPointer : ModuleRules
 			"DummyHeaders",
 			"FactoryGame",
 			"SML",
-			"Niagara",
-			"EnhancedInput"
+			"EnhancedInput",
+			"SlateCore"
 		});
 	}
 }

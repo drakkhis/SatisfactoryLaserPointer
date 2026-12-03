@@ -15,13 +15,34 @@ if [[ ! -f "${PLUGIN_DIR}/Binaries/Linux/libUnrealEditor-LaserPointer.so" ]]; th
   "${REPO_ROOT}/tools/build_editor.sh"
 fi
 
-echo "=== [2/4] Verifying VFX assets in ${PLUGIN_DIR}/Content/VFX ==="
-for asset in M_LaserBeam.uasset M_LaserDot.uasset NS_LaserBeam.uasset; do
-  if [[ ! -f "${PLUGIN_DIR}/Content/VFX/${asset}" ]]; then
-    echo "ERROR: Missing ${PLUGIN_DIR}/Content/VFX/${asset}. Run ./tools/build_vfx.sh first." >&2
+echo "=== [2/4] Verifying v2.0.0 runtime assets in ${PLUGIN_DIR}/Content ==="
+REQUIRED_ASSETS=(
+  "Equipment/SM_LaserPointer.uasset"
+  "Equipment/M_LaserPointerBody.uasset"
+  "Equipment/M_LaserPointerLens.uasset"
+  "VFX/SM_LaserBeam.uasset"
+  "VFX/SM_LaserDot.uasset"
+  "VFX/M_LaserBeam.uasset"
+  "VFX/M_LaserDot.uasset"
+  "Input/IA_LaserPointer_Toggle.uasset"
+  "Input/MC_LaserPointer.uasset"
+  "UI/T_Icon_LaserPointer_256.uasset"
+  "UI/T_Icon_LaserPointer_512.uasset"
+  "Audio/SW_LaserToggleOn.uasset"
+  "Audio/SW_LaserToggleOff.uasset"
+)
+for asset in "${REQUIRED_ASSETS[@]}"; do
+  if [[ ! -f "${PLUGIN_DIR}/Content/${asset}" ]]; then
+    echo "ERROR: Missing ${PLUGIN_DIR}/Content/${asset}. Run ./tools/build_assets.sh first." >&2
     exit 1
   fi
 done
+NON_UASSET="$(find "${PLUGIN_DIR}/Content" -type f ! -name "*.uasset")"
+if [[ -n "${NON_UASSET}" ]]; then
+  echo "ERROR: Non-.uasset file(s) found inside ${PLUGIN_DIR}/Content:" >&2
+  echo "${NON_UASSET}" >&2
+  exit 1
+fi
 
 echo "=== [3/4] Packaging LaserPointer for Windows, WindowsServer, LinuxServer ==="
 UE_WINE_MSVC="${UE_WINE_MSVC}" \

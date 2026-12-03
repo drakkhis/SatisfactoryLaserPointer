@@ -1,17 +1,11 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 
 namespace LaserPointerCore
 {
-enum class ELightModeValue : uint8_t
-{
-	Off = 0,
-	Flashlight = 1,
-	Laser = 2
-};
-
 struct Vec3
 {
 	double X = 0.0;
@@ -30,39 +24,15 @@ struct LinearRGBA
 constexpr LinearRGBA DefaultFicsitOrange{ 0.98f, 0.32f, 0.02f, 1.0f };
 constexpr double DefaultMaxLaserDistance = 10000.0;
 
-inline constexpr bool IsValidLightModeRaw(const uint8_t Raw)
+inline constexpr bool ToggleLaserActive(const bool bCurrentActive)
 {
-	return Raw <= static_cast<uint8_t>(ELightModeValue::Laser);
+	return !bCurrentActive;
 }
 
-inline constexpr ELightModeValue SanitizeLightMode(const ELightModeValue Mode)
+inline constexpr bool ResolveLaserActiveOnUnequip(const bool bCurrentActive)
 {
-	const uint8_t Raw = static_cast<uint8_t>(Mode);
-	return IsValidLightModeRaw(Raw) ? Mode : ELightModeValue::Off;
-}
-
-inline constexpr ELightModeValue CycleLightMode(const ELightModeValue Current)
-{
-	switch (Current)
-	{
-	case ELightModeValue::Off:
-		return ELightModeValue::Flashlight;
-	case ELightModeValue::Flashlight:
-		return ELightModeValue::Laser;
-	case ELightModeValue::Laser:
-	default:
-		return ELightModeValue::Off;
-	}
-}
-
-inline constexpr ELightModeValue ToggleLaserIndependent(const ELightModeValue Current)
-{
-	return (Current == ELightModeValue::Laser) ? ELightModeValue::Off : ELightModeValue::Laser;
-}
-
-inline constexpr ELightModeValue InitialModeFromVanillaFlashlight(const bool bVanillaFlashlightOn)
-{
-	return bVanillaFlashlightOn ? ELightModeValue::Flashlight : ELightModeValue::Off;
+	(void)bCurrentActive;
+	return false;
 }
 
 inline constexpr bool IsUsableLaserColor(const LinearRGBA& Color)
@@ -105,12 +75,39 @@ inline Vec3 ComputeFirstPersonOrigin(
 	};
 }
 
+inline Vec3 ClampMuzzleOriginNearWall(
+	const Vec3& CameraOrigin,
+	const Vec3& RawMuzzleOrigin,
+	const bool bHasHit,
+	const double HitDistance)
+{
+	if (!bHasHit || HitDistance >= 45.0)
+	{
+		return RawMuzzleOrigin;
+	}
+
+	const double T = std::clamp((HitDistance - 8.0) / 37.0, 0.05, 1.0);
+	return Vec3{
+		CameraOrigin.X + (RawMuzzleOrigin.X - CameraOrigin.X) * T,
+		CameraOrigin.Y + (RawMuzzleOrigin.Y - CameraOrigin.Y) * T,
+		CameraOrigin.Z + (RawMuzzleOrigin.Z - CameraOrigin.Z) * T
+	};
+}
+
+inline double ComputeBeamSegmentLength(const Vec3& Start, const Vec3& End)
+{
+	const double Dx = End.X - Start.X;
+	const double Dy = End.Y - Start.Y;
+	const double Dz = End.Z - Start.Z;
+	return std::sqrt(Dx * Dx + Dy * Dy + Dz * Dz);
+}
+
 inline Vec3 ComputeImpactDotPosition(const Vec3& ImpactPoint, const Vec3& ImpactNormal)
 {
 	return Vec3{
-		ImpactPoint.X + ImpactNormal.X * 1.5,
-		ImpactPoint.Y + ImpactNormal.Y * 1.5,
-		ImpactPoint.Z + ImpactNormal.Z * 1.5
+		ImpactPoint.X + ImpactNormal.X * 2.0,
+		ImpactPoint.Y + ImpactNormal.Y * 2.0,
+		ImpactPoint.Z + ImpactNormal.Z * 2.0
 	};
 }
 
@@ -126,6 +123,6 @@ inline Vec3 ComputeImpactLightPosition(const Vec3& ImpactPoint, const Vec3& Impa
 inline float ComputeImpactDotSize(const double BeamDistance)
 {
 	const double ClampedDist = std::max(0.0, BeamDistance);
-	return static_cast<float>(std::clamp(ClampedDist * 0.008, 3.0, 18.0));
+	return static_cast<float>(std::clamp(ClampedDist * 0.014, 5.5, 32.0));
 }
 } // namespace LaserPointerCore

@@ -1,11 +1,11 @@
 {
 	"FileVersion": 3,
-	"Version": 2,
-	"VersionName": "1.0.1",
-	"SemVersion": "1.0.1",
+	"Version": 3,
+	"VersionName": "2.0.0",
+	"SemVersion": "2.0.0",
 	"GameVersion": ">=520140",
 	"FriendlyName": "Laser Pointer",
-	"Description": "Extends the vanilla flashlight toggle into a 3-state cycle (Off -> Flashlight -> Laser -> Off) with a 100m color-synced laser beam, impact dot, and small unshadowed surface patch light for singleplayer, multiplayer, and dedicated servers.",
+	"Description": "Handheld FICSIT precision laser pointer equipment slot tool. Craft at the Equipment Workshop and toggle cleanly with [L] or Left-Click while equipped — works independently alongside your flashlight with zero-latency movement tracking and Pioneer outfit color sync.",
 	"Category": "Modding",
 	"CreatedBy": "Drakkhis",
 	"CreatedByURL": "https://github.com/drakkhis",
@@ -17,16 +17,11 @@
 	"IsExperimentalVersion": false,
 	"Installed": false,
 	"RequiredOnRemote": true,
-	"RemoteVersionRange": "^1.0.0",
+	"RemoteVersionRange": "^2.0.0",
 	"Modules": [
 		{
 			"Name": "LaserPointer",
 			"Type": "Runtime",
-			"LoadingPhase": "Default"
-		},
-		{
-			"Name": "LaserPointerEditor",
-			"Type": "Editor",
 			"LoadingPhase": "Default"
 		}
 	],
@@ -35,11 +30,6 @@
 			"Name": "SML",
 			"Enabled": true,
 			"SemVersion": "^3.12.1"
-		},
-		{
-			"Name": "Niagara",
-			"Enabled": true,
-			"BasePlugin": true
 		},
 		{
 			"Name": "EnhancedInput",
